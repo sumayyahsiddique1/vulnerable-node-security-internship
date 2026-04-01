@@ -1,9 +1,13 @@
+var winstonLogger = require('../logger');
 var log4js = require("log4js");
 var url = require("url");
 var express = require('express');
 var auth = require("../model/auth");
 var router = express.Router();
-
+var validator = require('validator');
+var bcrypt = require('bcrypt');
+var jwt = require('jsonwebtoken');
+var SECRET_KEY = 'mysecretkey123';
 var logger = log4js.getLogger('vnode')
 
 // Login template
@@ -13,7 +17,6 @@ router.get('/login', function(req, res, next) {
 
     res.render('login', {returnurl: url_params.returnurl, auth_error: url_params.error});
 });
-
 
 // Do auth
 router.post('/login/auth', function(req, res) {
@@ -28,6 +31,7 @@ router.post('/login/auth', function(req, res) {
         .then(function (data) {
             req.session.logged = true;
             req.session.user_name = user;
+            winstonLogger.info('Successful login: ' + user);
 
             if (returnurl == undefined || returnurl == ""){
                 returnurl = "/";
@@ -36,9 +40,9 @@ router.post('/login/auth', function(req, res) {
             res.redirect(returnurl);
         })
         .catch(function (err) {
+            winstonLogger.warn('Failed login attempt for user: ' + user);
             res.redirect("/login?returnurl=" + returnurl + "&error=" + err.message);
         });
-
 });
 
 // Do logout

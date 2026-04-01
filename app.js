@@ -1,4 +1,6 @@
 var express = require('express');
+var validator = require('validator');
+var helmet = require('helmet');
 var session = require('express-session')
 var engine = require('ejs-locals');
 var path = require('path');
@@ -14,14 +16,18 @@ var login = require('./routes/login');
 var products = require('./routes/products');
 
 var app = express();
+app.use(helmet());
 
-// config second logger
-log4js.loadAppender('file');
-//log4js.addAppender(log4js.appenders.console());
-log4js.addAppender(log4js.appenders.file('app-custom.log'), 'vnode');
+log4js.configure({
+  appenders: {
+    app: { type: 'file', filename: 'logs/app.log' }
+  },
+  categories: {
+    default: { appenders: ['app'], level: 'debug' }
+  }
+});
 
 var logger4js = log4js.getLogger('vnode');
-logger4js.setLevel('INFO');
 
 var accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'))
 

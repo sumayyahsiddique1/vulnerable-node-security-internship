@@ -4,6 +4,7 @@ var url = require("url");
 var db_products = require("../model/products");
 var router = express.Router();
 
+var validator = require('validator');
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
@@ -44,7 +45,7 @@ router.get('/products/detail', function(req, res, next) {
 
     var url_params = url.parse(req.url, true).query;
 
-    var product_id = url_params.id;
+    var product_id = validator.escape(url_params.id || '');
 
     db_products.getProduct(product_id)
         .then(function (data) {
@@ -64,7 +65,7 @@ router.get('/products/search', function(req, res, next) {
     check_logged(req, res);
 
     var url_params = url.parse(req.url, true).query;
-    var query = url_params.q;
+    var query = validator.escape(url_params.q || '');
 
     if (query == undefined) {
         res.render('search', { in_query: "", products: [] });
